@@ -1,0 +1,224 @@
+# Satellite Mapping Application - Development Guidelines
+
+## Project Overview
+This is a satellite mapping application integrating Copernicus/Sentinel imagery with a TypeScript backend (Node.js + Express) and React frontend using Leaflet for map visualization.
+
+## Code Quality Standards
+
+### TypeScript Rules
+- **No `any` type**: Use `unknown` if type is truly unknown, or define proper types
+- Use `Partial<T>` in tests when mocking objects
+- Avoid `as unknown as T` - it's worse than `any`
+- All functions must have explicit return types
+- Enable strict TypeScript compiler options
+- Use type inference where appropriate but be explicit when it improves clarity
+
+### Testing Standards
+- Use **Vitest** for all tests (both backend and frontend)
+- Test files must be named `*.spec.ts` or `*.spec.tsx`
+- Follow **Arrange/Act/Assert** pattern
+- Keep tests short, consistent, and comprehensive
+- Use `vi.mock(import(...), ...)` signature for mocking
+- Import `renderHook` from `@testing-library/react` for React hooks testing
+- Mock only the fields you need in tests using `Partial<T>`
+- Cover all functionality but keep individual tests focused
+
+### Code Style
+- Use **Prettier** for code formatting (configured in `.prettierrc`)
+- Use **ESLint** for linting (configured per package)
+- Prefer `const` over `let`, never use `var`
+- Use arrow functions for consistency
+- Always use `===` instead of `==`
+- Prefix unused variables with underscore: `_variable`
+- Handle errors explicitly, don't suppress them
+
+## Project Structure
+
+### Monorepo Organization
+```
+andoya/
+├── backend/          # Node.js + Express API
+│   ├── src/
+│   │   ├── routes/   # API route handlers
+│   │   ├── services/ # Business logic (Copernicus integration)
+│   │   └── types/    # TypeScript type definitions
+│   └── package.json
+├── frontend/         # React + Leaflet app
+│   ├── src/
+│   │   ├── components/ # React components
+│   │   ├── services/   # API client
+│   │   ├── types/      # TypeScript types
+│   │   └── test/       # Test utilities
+│   └── package.json
+└── package.json      # Root workspace config
+```
+
+### Backend Guidelines
+- Use Express middleware for common functionality (CORS, JSON parsing)
+- Implement proper error handling with try-catch blocks
+- Return appropriate HTTP status codes
+- Log errors to console with context
+- Validate request parameters before processing
+- Use services layer for external API integrations (Copernicus)
+- Keep routes thin, move logic to services
+
+### Frontend Guidelines
+- Use functional components with React hooks
+- Keep components small and focused (single responsibility)
+- Use proper TypeScript typing for props and state
+- Import Leaflet CSS: `import 'leaflet/dist/leaflet.css'`
+- Handle loading and error states in UI
+- Use async/await for API calls
+- Implement proper form validation
+
+### API Integration
+- Backend calls Copernicus Data Space Ecosystem API
+- Frontend proxies `/api` requests to backend (configured in Vite)
+- Use axios for HTTP requests with proper error handling
+- Define TypeScript interfaces for all API request/response types
+
+## Development Workflow
+
+### Running the Application
+```bash
+# Install dependencies (from root)
+yarn install
+
+# Run both backend and frontend concurrently
+yarn dev
+
+# Run backend only
+yarn workspace backend dev
+
+# Run frontend only
+yarn workspace frontend start
+```
+
+### Testing
+```bash
+# Run all tests
+yarn test
+
+# Run tests for specific package
+yarn workspace backend test
+yarn workspace frontend test
+
+# Run with coverage
+yarn workspace backend test:coverage
+yarn workspace frontend test:coverage
+
+# Run specific test file (from package directory)
+pnpm nx test --testFiles=filename.spec.ts
+
+# Run specific test pattern
+pnpm nx test --testNamePattern="test name pattern"
+```
+
+### Linting
+```bash
+# Lint all packages
+yarn lint
+
+# Fix linting issues
+yarn lint:fix
+
+# Lint specific package
+yarn workspace backend lint
+yarn workspace frontend lint
+```
+
+## Best Practices
+
+### Error Handling
+- Always handle promise rejections
+- Provide user-friendly error messages
+- Log detailed errors for debugging
+- Don't expose sensitive information in error responses
+
+### Performance
+- Use React.memo() for expensive component renders
+- Debounce user input for search operations
+- Lazy load components when appropriate
+- Optimize Leaflet map rendering with proper bounds
+
+### Security
+- Validate all user inputs
+- Sanitize data before API requests
+- Use CORS properly configured
+- Don't commit sensitive credentials
+- Use environment variables for configuration
+
+### Git Workflow
+- Write clear, descriptive commit messages
+- Create PRs as drafts when work is in progress
+- Keep commits focused and atomic
+- Test before committing
+
+## Technology Stack
+- **Package Manager**: Yarn with workspaces
+- **Backend**: Node.js 18+, Express, TypeScript, Axios
+- **Frontend**: React 18, TypeScript, Vite, Leaflet, React-Leaflet
+- **Testing**: Vitest, Testing Library
+- **Linting**: ESLint with TypeScript support
+- **Formatting**: Prettier
+- **Maps**: OpenStreetMap with Leaflet
+- **Satellite Data**: Copernicus Open Access Hub API
+
+## Common Patterns
+
+### Component Structure
+```typescript
+import React from 'react';
+
+interface MyComponentProps {
+  data: string;
+  onAction: (value: string) => void;
+}
+
+const MyComponent: React.FC<MyComponentProps> = ({ data, onAction }) => {
+  // Component logic
+  return <div>{data}</div>;
+};
+
+export default MyComponent;
+```
+
+### API Service Pattern
+```typescript
+export class ApiService {
+  async fetchData(params: DataParams): Promise<DataResponse> {
+    try {
+      const response = await api.get('/endpoint', { params });
+      return response.data;
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      throw new Error('Failed to fetch data');
+    }
+  }
+}
+```
+
+### Test Pattern
+```typescript
+import { describe, it, expect, vi } from 'vitest';
+
+describe('MyComponent', () => {
+  it('should render correctly', () => {
+    // Arrange
+    const props = { data: 'test' };
+    
+    // Act
+    const { getByText } = render(<MyComponent {...props} />);
+    
+    // Assert
+    expect(getByText('test')).toBeInTheDocument();
+  });
+});
+```
+
+## Resources
+- Copernicus Data Space Ecosystem: https://dataspace.copernicus.eu/
+- Leaflet Documentation: https://leafletjs.com/
+- React-Leaflet: https://react-leaflet.js.org/
+- Vitest: https://vitest.dev/
+

@@ -1,0 +1,25 @@
+{
+  "name": "satellite-mapping-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Satellite mapping application with Copernicus/Sentinel imagery integration",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently \"yarn workspace backend dev\" \"yarn workspace frontend start\"",
+    "build": "yarn workspace backend build && yarn workspace frontend build",
+    "test": "yarn workspace backend test && yarn workspace frontend test",
+    "lint": "yarn workspace backend lint && yarn workspace frontend lint",
+    "lint:fix": "yarn workspace backend lint:fix && yarn workspace frontend lint:fix"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "yarn": ">=1.22.0"
+  },
+  "packageManager": "yarn@1.22.22+sha1.ac34549e6aa8e7ead463a7407e1c7390f61a6610"
+}

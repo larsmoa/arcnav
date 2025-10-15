@@ -183,6 +183,7 @@ const App: React.FC<AppProps> = () => {
           showAIS={showAIS}
           sentinel1Images={sentinel1Images}
           sentinel1Opacity={sentinel1Opacity}
+          sentinel1Date={sentinel1Date}
           onBoundsChange={handleBoundsChange}
         />
         <Sidebar

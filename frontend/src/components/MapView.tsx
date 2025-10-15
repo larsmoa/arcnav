@@ -15,6 +15,7 @@ interface MapViewProps {
   showAIS?: boolean;
   sentinel1Images?: SatelliteImage[];
   sentinel1Opacity?: number;
+  sentinel1Date?: string;
   onBoundsChange?: (bounds: LatLngBounds) => void;
 }
 
@@ -26,6 +27,7 @@ const MapView: React.FC<MapViewProps> = ({
   showAIS = false,
   sentinel1Images = [],
   sentinel1Opacity = 65,
+  sentinel1Date,
   onBoundsChange,
 }) => {
   const defaultCenter: [number, number] = [51.505, -0.09];
@@ -59,30 +61,16 @@ const MapView: React.FC<MapViewProps> = ({
         />
       )}
 
-      {/* Sentinel-1 overlay layer */}
-      {/* NOTE: ImageOverlay disabled - Copernicus requires authentication for thumbnail downloads */}
-      {/* Showing footprints instead */}
-      {sentinel1Images.length > 0 && sentinel1Images.map((image) => (
-        <Rectangle
-          key={`sentinel1-${image.id}`}
-          bounds={getBounds(image.bbox)}
-          pathOptions={{ 
-            color: '#06b6d4', 
-            weight: 2, 
-            fillOpacity: sentinel1Opacity / 200,  // Half of the opacity value
-            fillColor: '#06b6d4' 
-          }}
-        >
-          <Popup>
-            <div>
-              <h4>{image.title}</h4>
-              <p><strong>Date:</strong> {new Date(image.date).toLocaleDateString()}</p>
-              <p><strong>Mission:</strong> {image.mission}</p>
-              <p><strong>Note:</strong> Thumbnail requires authentication</p>
-            </div>
-          </Popup>
-        </Rectangle>
-      ))}
+      {/* Sentinel-1 seamless tile layer */}
+      {sentinel1Images.length > 0 && sentinel1Date && (
+        <TileLayer
+          url={`/api/satellite/sentinel1/{z}/{x}/{y}.png?date=${sentinel1Date}`}
+          opacity={sentinel1Opacity / 100}
+          zIndex={400}
+          attribution='&copy; <a href="https://dataspace.copernicus.eu/">Copernicus</a> Sentinel-1'
+          key={`sentinel1-${sentinel1Date}`}
+        />
+      )}
       
       {showSatellite && images.map((image) => (
         <Rectangle

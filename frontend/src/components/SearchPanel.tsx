@@ -17,10 +17,10 @@ const SearchPanel: React.FC<SearchPanelProps> = ({ onSearch, loading }) => {
   const [date, setDate] = useState(getDefaultDate());
   const [cloudCover, setCloudCover] = useState(30);
   const [mission, setMission] = useState<'sentinel-1' | 'sentinel-2' | 'sentinel-3'>('sentinel-1');
-  const [west, setWest] = useState(-1.0);
-  const [south, setSouth] = useState(51.0);
-  const [east, setEast] = useState(1.0);
-  const [north, setNorth] = useState(52.0);
+  const [west] = useState(-1.0);
+  const [south] = useState(51.0);
+  const [east] = useState(1.0);
+  const [north] = useState(52.0);
 
   const handleSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
@@ -72,40 +72,6 @@ const SearchPanel: React.FC<SearchPanelProps> = ({ onSearch, loading }) => {
             value={cloudCover} 
             onChange={(e): void => setCloudCover(Number(e.target.value))}
           />
-        </div>
-
-        <div className="form-group">
-          <label>Bounding Box</label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
-            <input 
-              type="number" 
-              placeholder="West" 
-              value={west} 
-              onChange={(e): void => setWest(Number(e.target.value))}
-              step="0.1"
-            />
-            <input 
-              type="number" 
-              placeholder="South" 
-              value={south} 
-              onChange={(e): void => setSouth(Number(e.target.value))}
-              step="0.1"
-            />
-            <input 
-              type="number" 
-              placeholder="East" 
-              value={east} 
-              onChange={(e): void => setEast(Number(e.target.value))}
-              step="0.1"
-            />
-            <input 
-              type="number" 
-              placeholder="North" 
-              value={north} 
-              onChange={(e): void => setNorth(Number(e.target.value))}
-              step="0.1"
-            />
-          </div>
         </div>
 
         <button 

@@ -5,7 +5,6 @@ import Legend from './Legend';
 import SearchPanel from './SearchPanel';
 import LayerControls from './LayerControls';
 import { AISFilters } from './AISFilters';
-import { Sentinel1Controls } from './Sentinel1Controls';
 import { SatelliteSearchParams } from '../types/satellite';
 import { VesselFilter } from '../types/ais';
 
@@ -30,15 +29,6 @@ interface SidebarProps {
   vesselCount: number;
   aisVisible: boolean;
 
-  // Sentinel-1 props
-  sentinel1Enabled: boolean;
-  sentinel1Date: string;
-  sentinel1Opacity: number;
-  sentinel1Loading: boolean;
-  sentinel1SceneCount: number;
-  onSentinel1Toggle: (enabled: boolean) => void;
-  onSentinel1DateChange: (date: string) => void;
-  onSentinel1OpacityChange: (opacity: number) => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
@@ -56,14 +46,6 @@ const Sidebar: React.FC<SidebarProps> = ({
   onAISFiltersChange,
   vesselCount,
   aisVisible,
-  sentinel1Enabled,
-  sentinel1Date,
-  sentinel1Opacity,
-  sentinel1Loading,
-  sentinel1SceneCount,
-  onSentinel1Toggle,
-  onSentinel1DateChange,
-  onSentinel1OpacityChange,
 }) => {
   const [activeTab, setActiveTab] = useState<'report' | 'search'>('report');
   const [detailsExpanded, setDetailsExpanded] = useState(false);
@@ -144,19 +126,6 @@ const Sidebar: React.FC<SidebarProps> = ({
           <div className="search-layers-tab">
             <SearchPanel onSearch={onSearch} loading={loading} />
             
-            <div className="sentinel1-section">
-              <Sentinel1Controls
-                enabled={sentinel1Enabled}
-                onToggle={onSentinel1Toggle}
-                date={sentinel1Date}
-                onDateChange={onSentinel1DateChange}
-                opacity={sentinel1Opacity}
-                onOpacityChange={onSentinel1OpacityChange}
-                loading={sentinel1Loading}
-                sceneCount={sentinel1SceneCount}
-              />
-            </div>
-
             <div className="layers-section">
               <LayerControls
                 showOSM={showOSM}

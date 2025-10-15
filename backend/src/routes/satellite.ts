@@ -256,7 +256,8 @@ satelliteRouter.get('/sentinel1/:z/:x/:y.png', async (req: Request, res: Respons
 
     if (!authService.isConfigured()) {
       res.set('Content-Type', 'image/png');
-      res.send(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+      // Fully transparent 1x1 PNG
+      res.send(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
       return;
     }
 
@@ -358,7 +359,8 @@ function evaluatePixel(sample) {
     console.log(`[S1 Tile] ${z}/${x}/${y} in ${Date.now() - startTime}ms`);
   } catch (error) {
     res.set('Content-Type', 'image/png');
-    res.send(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+    // Fully transparent 1x1 PNG on error
+    res.send(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
   }
 });
 

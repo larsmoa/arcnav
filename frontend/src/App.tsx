@@ -31,11 +31,10 @@ const App: React.FC<AppProps> = () => {
     return date.toISOString().split('T')[0];
   };
 
-  const [sentinel1Enabled, setSentinel1Enabled] = useState(false);
-  const [sentinel1Date, setSentinel1Date] = useState(getDefaultDate());
-  const [sentinel1Images, setSentinel1Images] = useState<SatelliteImage[]>([]);
-  const [sentinel1Opacity, setSentinel1Opacity] = useState(65);
-  const [sentinel1Loading, setSentinel1Loading] = useState(false);
+  const [sentinel1Enabled] = useState(true); // Always enabled
+  const [sentinel1Date] = useState(getDefaultDate());
+  const [sentinel1Images, setSentinel1Images] = useState<SatelliteImage[]>([{ id: 'dummy', title: '', date: '', cloudCover: 0, mission: '', bbox: [0,0,0,0] }]); // Dummy to trigger display
+  const [sentinel1Opacity] = useState(100); // Full opacity
   const [mapBounds, setMapBounds] = useState<LatLngBounds | null>(null);
 
   // Debounce map bounds to avoid excessive API calls
@@ -126,7 +125,6 @@ const App: React.FC<AppProps> = () => {
     }
 
     const fetchSentinel1 = async (): Promise<void> => {
-      setSentinel1Loading(true);
       try {
         const sw = debouncedBounds.getSouthWest();
         const ne = debouncedBounds.getNorthEast();
@@ -142,8 +140,6 @@ const App: React.FC<AppProps> = () => {
       } catch (err) {
         console.error('Failed to fetch Sentinel-1 imagery:', err);
         setSentinel1Images([]);
-      } finally {
-        setSentinel1Loading(false);
       }
     };
 
@@ -201,14 +197,6 @@ const App: React.FC<AppProps> = () => {
           onAISFiltersChange={setAISFilters}
           vesselCount={vesselCount}
           aisVisible={showAIS && aisConfigured}
-          sentinel1Enabled={sentinel1Enabled}
-          sentinel1Date={sentinel1Date}
-          sentinel1Opacity={sentinel1Opacity}
-          sentinel1Loading={sentinel1Loading}
-          sentinel1SceneCount={sentinel1Images.length}
-          onSentinel1Toggle={setSentinel1Enabled}
-          onSentinel1DateChange={setSentinel1Date}
-          onSentinel1OpacityChange={setSentinel1Opacity}
         />
         {loading && (
           <div className="loading-overlay">Loading satellite imagery...</div>

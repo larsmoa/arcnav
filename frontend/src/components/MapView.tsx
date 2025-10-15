@@ -1,6 +1,7 @@
 import React from 'react';
-import { MapContainer, TileLayer, Rectangle, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Rectangle, Popup, Marker } from 'react-leaflet';
 import { LatLngBoundsExpression, LatLngBounds } from 'leaflet';
+import L from 'leaflet';
 import { SatelliteImage } from '../types/satellite';
 import { Vessel } from '../types/ais';
 import { ShipMarker } from './ShipMarker';
@@ -30,8 +31,10 @@ const MapView: React.FC<MapViewProps> = ({
   sentinel1Date,
   onBoundsChange,
 }) => {
-  const defaultCenter: [number, number] = [51.505, -0.09];
-  const defaultZoom = 6;
+  // Johan Castberg FPSO location in Barents Sea
+  const defaultCenter: [number, number] = [71.9, 22.6];
+  const defaultZoom = 7;
+  const johanCastbergPosition: [number, number] = [71.9, 22.6];
 
   const getBounds = (bbox: [number, number, number, number]): LatLngBoundsExpression => {
     return [
@@ -39,6 +42,22 @@ const MapView: React.FC<MapViewProps> = ({
       [bbox[3], bbox[2]], // northeast [lat, lng]
     ];
   };
+
+  // Create FPSO icon
+  const fpsoIcon = L.divIcon({
+    className: 'fpso-marker',
+    html: `
+      <div style="transform: translateY(-50%); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="14" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>
+          <path d="M16 8 L20 16 L16 20 L12 16 Z" fill="#0f172a"/>
+        </svg>
+      </div>
+    `,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    popupAnchor: [0, -16],
+  });
 
   return (
     <MapContainer 
@@ -96,6 +115,18 @@ const MapView: React.FC<MapViewProps> = ({
         </Rectangle>
       ))}
       
+      {/* Johan Castberg FPSO marker */}
+      <Marker position={johanCastbergPosition} icon={fpsoIcon}>
+        <Popup>
+          <div>
+            <h4>Johan Castberg FPSO</h4>
+            <p><strong>Type:</strong> Floating Production Storage Offloading</p>
+            <p><strong>Location:</strong> Barents Sea</p>
+            <p><strong>Coordinates:</strong> 71.9°N, 22.6°E</p>
+          </div>
+        </Popup>
+      </Marker>
+
       {showAIS && vessels.map((vessel) => (
         <ShipMarker key={vessel.mmsi} vessel={vessel} />
       ))}

@@ -39,16 +39,16 @@ const MapView: React.FC<MapViewProps> = ({
   const defaultCenter: [number, number] = [71.9, 22.6];
   const defaultZoom = 7;
   const johanCastbergPosition: [number, number] = [71.9, 22.6];
-  const honningsvagPosition: [number, number] = [70.98, 25.97];
+  const landingPoint: [number, number] = [70.8205, 23.3432];
   
   // Create pipeline path with Catmull-Rom spline for smooth curves
   const createPipelinePath = (): [number, number][] => {
     // Control points for the pipeline route
     const controlPoints: [number, number][] = [
       johanCastbergPosition,     // Start: Johan Castberg (71.9, 22.6)
-      // [72.2, 25.0],              // Northeast
-      [71.5, 26.3],              // East
-      honningsvagPosition,       // End: Honningsvåg (70.98, 25.97)
+      [71.5, 22.8],              // Intermediate point
+      [71.0, 23.0],              // Intermediate point
+      landingPoint,              // End: Landing point (70.8205, 23.3432)
     ];
     
     // Catmull-Rom spline interpolation
@@ -170,7 +170,7 @@ const MapView: React.FC<MapViewProps> = ({
         </Rectangle>
       ))}
       
-      {/* Pipeline from Johan Castberg to Honningsvåg */}
+      {/* Pipeline from Johan Castberg to shore */}
       <Polyline
         positions={pipelinePath}
         pathOptions={{
@@ -184,8 +184,8 @@ const MapView: React.FC<MapViewProps> = ({
           <div>
             <h4>Johan Castberg Pipeline</h4>
             <p><strong>From:</strong> Johan Castberg FPSO</p>
-            <p><strong>To:</strong> Honningsvåg</p>
-            <p><strong>Length:</strong> ~145 km</p>
+            <p><strong>To:</strong> Shore Landing Point</p>
+            <p><strong>Length:</strong> ~120 km</p>
           </div>
         </Popup>
       </Polyline>
@@ -202,13 +202,13 @@ const MapView: React.FC<MapViewProps> = ({
         </Popup>
       </Marker>
       
-      {/* Honningsvåg endpoint marker */}
-      <Marker position={honningsvagPosition}>
+      {/* Shore landing point marker */}
+      <Marker position={landingPoint}>
         <Popup>
           <div>
-            <h4>Honningsvåg Terminal</h4>
-            <p><strong>Location:</strong> Nordkapp, Norway</p>
-            <p><strong>Coordinates:</strong> 70.98°N, 25.97°E</p>
+            <h4>Pipeline Landing Point</h4>
+            <p><strong>Location:</strong> Norwegian Coast</p>
+            <p><strong>Coordinates:</strong> 70.8205°N, 23.3432°E</p>
           </div>
         </Popup>
       </Marker>

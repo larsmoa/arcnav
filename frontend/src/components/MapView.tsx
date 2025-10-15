@@ -1,12 +1,14 @@
 import React from 'react';
-import { MapContainer, TileLayer, Rectangle, Popup, Marker, Polyline } from 'react-leaflet';
+import { MapContainer, TileLayer, Rectangle, Popup, Marker, Polyline, Tooltip } from 'react-leaflet';
 import { LatLngBoundsExpression, LatLngBounds } from 'leaflet';
 import L from 'leaflet';
 import { SatelliteImage } from '../types/satellite';
 import { Vessel } from '../types/ais';
 import { SARDetection } from '../types/sarDetection';
+import { TrackedVessel } from '../types/trackedVessel';
 import { ShipMarker } from './ShipMarker';
 import { SARDetectionMarker } from './SARDetectionMarker';
+import { TrackedVesselMarker } from './TrackedVesselMarker';
 import { MapEventsHandler } from './MapEventsHandler';
 import 'leaflet/dist/leaflet.css';
 
@@ -20,6 +22,7 @@ interface MapViewProps {
   sentinel1Opacity?: number;
   sentinel1Date?: string;
   sarDetections?: SARDetection[];
+  trackedVessels?: TrackedVessel[];
   onBoundsChange?: (bounds: LatLngBounds) => void;
 }
 
@@ -33,6 +36,7 @@ const MapView: React.FC<MapViewProps> = ({
   sentinel1Opacity = 65,
   sentinel1Date,
   sarDetections = [],
+  trackedVessels = [],
   onBoundsChange,
 }) => {
   // Johan Castberg FPSO location in Barents Sea
@@ -98,20 +102,22 @@ const MapView: React.FC<MapViewProps> = ({
     ];
   };
 
-  // Create FPSO icon
+  // Create FPSO ship icon
   const fpsoIcon = L.divIcon({
     className: 'fpso-marker',
     html: `
-      <div style="transform: translateY(-50%); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));">
-        <svg width="32" height="32" viewBox="0 0 32 32">
-          <circle cx="16" cy="16" r="14" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>
-          <path d="M16 8 L20 16 L16 20 L12 16 Z" fill="#0f172a"/>
+      <div style="filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6));">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+          <rect x="10" y="18" width="20" height="8" fill="#fbbf24" stroke="#f59e0b" stroke-width="2" rx="1"/>
+          <polygon points="15,18 25,18 23,14 17,14" fill="#fbbf24" stroke="#f59e0b" stroke-width="2"/>
+          <rect x="18" y="10" width="4" height="4" fill="#f59e0b"/>
+          <circle cx="20" cy="22" r="2" fill="#0f172a"/>
         </svg>
       </div>
     `,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    popupAnchor: [0, -16],
+    iconSize: [40, 40],
+    iconAnchor: [20, 26],
+    popupAnchor: [0, -26],
   });
 
   return (
@@ -190,8 +196,11 @@ const MapView: React.FC<MapViewProps> = ({
         </Popup>
       </Polyline>
 
-      {/* Johan Castberg FPSO marker */}
+      {/* Johan Castberg FPSO marker with permanent label */}
       <Marker position={johanCastbergPosition} icon={fpsoIcon}>
+        <Tooltip direction="right" offset={[15, -5]} permanent={true} className="fpso-label">
+          <strong>Johan Castberg FPSO</strong>
+        </Tooltip>
         <Popup>
           <div>
             <h4>Johan Castberg FPSO</h4>
@@ -212,6 +221,11 @@ const MapView: React.FC<MapViewProps> = ({
           </div>
         </Popup>
       </Marker>
+
+      {/* Tracked vessels with paths */}
+      {trackedVessels.map((vessel) => (
+        <TrackedVesselMarker key={vessel.id} vessel={vessel} />
+      ))}
 
       {/* SAR ship detection markers */}
       {sarDetections.map((detection, idx) => (

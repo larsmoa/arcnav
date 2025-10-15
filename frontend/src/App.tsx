@@ -6,6 +6,7 @@ import { SatelliteImage, SatelliteSearchParams } from './types/satellite';
 import { Vessel, VesselFilter } from './types/ais';
 import { DailyReport, Risk } from './types/report';
 import { SARDetection } from './types/sarDetection';
+import { TrackedVessel } from './types/trackedVessel';
 import { apiService } from './services/api';
 import { useDebounce } from './hooks/useDebounce';
 
@@ -44,12 +45,15 @@ const App: React.FC<AppProps> = () => {
 
   // Mock data for daily report
   const dailyReport: DailyReport = {
-    date: '2024-10-27',
-    vesselsTracked: 6,
-    operationalOutlook: 'Routine maintenance scheduled.',
-    routiner: 'Moderate state, åvestuleid.',
-    focus: 'Heightneel vigilance regarding vessel seaill near.',
-    monitor: 'for pipleine pending.',
+    date: '2025-10-15',
+    vesselsTracked: 12,
+    narrative: `Maritime conditions stable with moderate sea states. All FPSO systems operational.
+
+Two unidentified vessels passed within 2nm of the restricted zone overnight (03:15, 04:47 UTC). Both departed without incident.
+
+SAR imagery shows fishing vessel activity near pipeline corridor (~15km south). Recommend heightened vigilance for unusual vessel patterns.
+
+Routine subsea inspection at 14:00 UTC. 500m exclusion zone will be active.`,
   };
 
   const risks: Risk[] = [
@@ -66,6 +70,58 @@ const App: React.FC<AppProps> = () => {
       title: 'Reported fishing activity above',
       description: 'Above subsea assets observed near pipleine corus corridor. Potential anchor drag risk.',
       icon: 'ship',
+    },
+  ];
+
+  // Mock tracked vessels with paths
+  const trackedVessels: TrackedVessel[] = [
+    {
+      id: 'v1',
+      name: 'Northern Star',
+      latitude: 71.5,
+      longitude: 23.5,
+      speed: 12.3,
+      heading: 135,
+      type: 'Supply Vessel',
+      historicalPath: [[71.6, 23.2], [71.55, 23.35], [71.5, 23.5]],
+      projectedPaths: {
+        hours3: [[71.5, 23.5], [71.45, 23.65], [71.4, 23.8]],
+        hours6: [[71.4, 23.8], [71.35, 23.95], [71.3, 24.1]],
+        hours12: [[71.3, 24.1], [71.2, 24.3], [71.1, 24.5]],
+        hours24: [[71.1, 24.5], [70.9, 24.8], [70.7, 25.1]],
+      },
+    },
+    {
+      id: 'v2',
+      name: 'Arctic Explorer',
+      latitude: 72.2,
+      longitude: 21.8,
+      speed: 8.5,
+      heading: 270,
+      type: 'Research Vessel',
+      historicalPath: [[72.2, 22.3], [72.2, 22.05], [72.2, 21.8]],
+      projectedPaths: {
+        hours3: [[72.2, 21.8], [72.2, 21.5], [72.2, 21.2]],
+        hours6: [[72.2, 21.2], [72.2, 20.9], [72.2, 20.6]],
+        hours12: [[72.2, 20.6], [72.2, 20.1], [72.2, 19.6]],
+        hours24: [[72.2, 19.6], [72.2, 18.8], [72.2, 18.0]],
+      },
+    },
+    {
+      id: 'v3',
+      name: 'Barents Hunter',
+      latitude: 71.2,
+      longitude: 24.8,
+      speed: 6.2,
+      heading: 45,
+      type: 'Fishing Vessel',
+      historicalPath: [[71.15, 24.6], [71.175, 24.7], [71.2, 24.8]],
+      projectedPaths: {
+        hours3: [[71.2, 24.8], [71.22, 24.9], [71.24, 25.0]],
+        hours6: [[71.24, 25.0], [71.27, 25.15], [71.3, 25.3]],
+        hours12: [[71.3, 25.3], [71.35, 25.5], [71.4, 25.7]],
+        hours24: [[71.4, 25.7], [71.5, 26.0], [71.6, 26.3]],
+      },
     },
   ];
 
@@ -209,6 +265,7 @@ const App: React.FC<AppProps> = () => {
           sentinel1Opacity={sentinel1Opacity}
           sentinel1Date={sentinel1Date}
           sarDetections={sarDetections}
+          trackedVessels={trackedVessels}
           onBoundsChange={handleBoundsChange}
         />
         <Sidebar

@@ -1,10 +1,7 @@
 export interface DailyReport {
   date: string;
   vesselsTracked: number;
-  operationalOutlook: string;
-  routiner: string;
-  focus: string;
-  monitor: string;
+  narrative: string;
 }
 
 export interface Risk {

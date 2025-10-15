@@ -81,31 +81,16 @@ const Sidebar: React.FC<SidebarProps> = ({
             </div>
 
             <div className="report-section">
-              <h3>Daily Report</h3>
-              <div className="report-item">
-                <span className="report-label">Date:</span>
-                <span className="report-value">{dailyReport.date}</span>
-              </div>
-              <div className="report-item">
-                <span className="report-label">Operational Outlook:</span>
-                <span className="report-value">{dailyReport.operationalOutlook}</span>
-              </div>
-              <div className="report-item">
-                <span className="report-label">Routiner:</span>
-                <span className="report-value">{dailyReport.routiner}</span>
-              </div>
-              <div className="report-item">
-                <span className="report-label">Focus:</span>
-                <span className="report-value">{dailyReport.focus}</span>
-              </div>
-              <div className="report-item">
-                <span className="report-label">Monitor:</span>
-                <span className="report-value">{dailyReport.monitor}</span>
+              <h3>Daily Report - {dailyReport.date}</h3>
+              <div className="report-narrative">
+                {dailyReport.narrative.split('\n\n').map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
               </div>
             </div>
 
             <div className="risks-section">
-              <h3>Risks</h3>
+              <h3>Active Alerts</h3>
               {risks.map((risk) => (
                 <RiskAlert key={risk.id} risk={risk} />
               ))}

@@ -11,14 +11,15 @@ satelliteRouter.get('/search', async (req: Request, res: Response): Promise<void
       bbox,
       startDate,
       endDate,
+      date,
       cloudCover,
       mission,
     } = req.query;
 
-    // Validate required parameters
-    if (!bbox || !startDate || !endDate) {
+    // Validate required parameters - either date OR startDate/endDate
+    if (!bbox || (!date && (!startDate || !endDate))) {
       res.status(400).json({
-        error: 'Missing required parameters: bbox, startDate, endDate',
+        error: 'Missing required parameters: bbox and either date OR (startDate and endDate)',
       });
       return;
     }
@@ -40,8 +41,9 @@ satelliteRouter.get('/search', async (req: Request, res: Response): Promise<void
 
     const searchParams: SatelliteSearchParams = {
       bbox: parsedBbox,
-      startDate: startDate as string,
-      endDate: endDate as string,
+      ...(date && { date: date as string }),
+      ...(startDate && { startDate: startDate as string }),
+      ...(endDate && { endDate: endDate as string }),
       ...(cloudCover && { cloudCover: Number(cloudCover) }),
       ...(mission && { mission: mission as 'sentinel-1' | 'sentinel-2' | 'sentinel-3' }),
     };

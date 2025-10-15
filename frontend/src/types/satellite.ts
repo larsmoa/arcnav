@@ -1,7 +1,8 @@
 export interface SatelliteSearchParams {
   bbox: [number, number, number, number]; // [west, south, east, north]
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
+  date?: string; // Single date for simplified search
   cloudCover?: number;
   mission?: 'sentinel-1' | 'sentinel-2' | 'sentinel-3';
 }

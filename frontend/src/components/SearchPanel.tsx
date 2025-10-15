@@ -7,10 +7,16 @@ interface SearchPanelProps {
 }
 
 const SearchPanel: React.FC<SearchPanelProps> = ({ onSearch, loading }) => {
-  const [startDate, setStartDate] = useState('2024-01-01');
-  const [endDate, setEndDate] = useState('2024-12-31');
+  // Get date 7 days ago as default
+  const getDefaultDate = (): string => {
+    const date = new Date();
+    date.setDate(date.getDate() - 7);
+    return date.toISOString().split('T')[0];
+  };
+
+  const [date, setDate] = useState(getDefaultDate());
   const [cloudCover, setCloudCover] = useState(30);
-  const [mission, setMission] = useState<'sentinel-1' | 'sentinel-2' | 'sentinel-3'>('sentinel-2');
+  const [mission, setMission] = useState<'sentinel-1' | 'sentinel-2' | 'sentinel-3'>('sentinel-1');
   const [west, setWest] = useState(-1.0);
   const [south, setSouth] = useState(51.0);
   const [east, setEast] = useState(1.0);
@@ -21,8 +27,7 @@ const SearchPanel: React.FC<SearchPanelProps> = ({ onSearch, loading }) => {
     
     const params: SatelliteSearchParams = {
       bbox: [west, south, east, north],
-      startDate,
-      endDate,
+      date,
       cloudCover,
       mission,
     };
@@ -48,22 +53,12 @@ const SearchPanel: React.FC<SearchPanelProps> = ({ onSearch, loading }) => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="startDate">Start Date</label>
+          <label htmlFor="date">Date</label>
           <input 
-            id="startDate"
+            id="date"
             type="date" 
-            value={startDate} 
-            onChange={(e): void => setStartDate(e.target.value)}
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="endDate">End Date</label>
-          <input 
-            id="endDate"
-            type="date" 
-            value={endDate} 
-            onChange={(e): void => setEndDate(e.target.value)}
+            value={date} 
+            onChange={(e): void => setDate(e.target.value)}
           />
         </div>
 

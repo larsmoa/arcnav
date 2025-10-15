@@ -6,8 +6,27 @@ export class CopernicusService {
   
   async searchImages(params: SatelliteSearchParams): Promise<SatelliteImage[]> {
     try {
-      const { bbox, startDate, endDate, mission = 'sentinel-2' } = params;
-      // Note: cloudCover filtering temporarily disabled due to OData complexity
+      const { bbox, mission = 'sentinel-2' } = params;
+      
+      // Handle single date or date range
+      let startDate: string;
+      let endDate: string;
+      
+      if (params.date) {
+        // Single date: search ±3 days
+        const dateObj = new Date(params.date);
+        const startDateObj = new Date(dateObj);
+        startDateObj.setDate(dateObj.getDate() - 3);
+        const endDateObj = new Date(dateObj);
+        endDateObj.setDate(dateObj.getDate() + 3);
+        
+        startDate = startDateObj.toISOString().split('T')[0];
+        endDate = endDateObj.toISOString().split('T')[0];
+      } else {
+        // Use provided date range
+        startDate = params.startDate || '';
+        endDate = params.endDate || '';
+      }
       
       // Build the OData query
       const collection = this.getMissionCollection(mission);

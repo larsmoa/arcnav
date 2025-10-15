@@ -13,9 +13,15 @@ export class ApiService {
   async searchSatelliteImages(params: SatelliteSearchParams): Promise<SatelliteSearchResponse> {
     const queryParams = new URLSearchParams({
       bbox: params.bbox.join(','),
-      startDate: params.startDate,
-      endDate: params.endDate,
     });
+
+    // Add date parameter (single date or date range)
+    if (params.date) {
+      queryParams.append('date', params.date);
+    } else if (params.startDate && params.endDate) {
+      queryParams.append('startDate', params.startDate);
+      queryParams.append('endDate', params.endDate);
+    }
 
     if (params.cloudCover !== undefined) {
       queryParams.append('cloudCover', params.cloudCover.toString());

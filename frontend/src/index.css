@@ -164,3 +164,140 @@ body {
   z-index: 1001;
 }
 
+/* AIS Ship Marker Styles */
+.ship-marker-icon {
+  background: transparent;
+  border: none;
+}
+
+/* Ship Popup Styles */
+.ship-popup h4 {
+  margin: 0 0 0.75rem 0;
+  color: #1e293b;
+  font-size: 1rem;
+}
+
+.ship-popup table {
+  width: 100%;
+  font-size: 0.875rem;
+}
+
+.ship-popup td {
+  padding: 0.25rem 0;
+  vertical-align: top;
+}
+
+.ship-popup td:first-child {
+  padding-right: 0.5rem;
+  color: #6b7280;
+}
+
+/* AIS Filters Panel */
+.ais-filters {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  max-width: 320px;
+  min-width: 280px;
+}
+
+.ais-filters-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  cursor: pointer;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.ais-filters-header h4 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 1rem;
+}
+
+.vessel-count {
+  font-size: 0.75rem;
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+}
+
+.toggle-btn {
+  background: none;
+  border: none;
+  font-size: 0.875rem;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ais-filters-content {
+  padding: 1rem;
+}
+
+.filter-group {
+  margin-bottom: 1rem;
+}
+
+.filter-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-bottom: 0.375rem;
+  color: #374151;
+}
+
+.filter-group input,
+.filter-group select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.range-inputs {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.range-inputs input {
+  flex: 1;
+}
+
+.range-inputs span {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.clear-filters-btn {
+  width: 100%;
+  padding: 0.5rem;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.clear-filters-btn:hover {
+  background: #e5e7eb;
+}
+

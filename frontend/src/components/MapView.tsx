@@ -2,15 +2,19 @@ import React from 'react';
 import { MapContainer, TileLayer, Rectangle, Popup } from 'react-leaflet';
 import { LatLngBoundsExpression } from 'leaflet';
 import { SatelliteImage } from '../types/satellite';
+import { Vessel } from '../types/ais';
+import { ShipMarker } from './ShipMarker';
 import 'leaflet/dist/leaflet.css';
 
 interface MapViewProps {
   images: SatelliteImage[];
   showOSM: boolean;
   showSatellite: boolean;
+  vessels?: Vessel[];
+  showAIS?: boolean;
 }
 
-const MapView: React.FC<MapViewProps> = ({ images, showOSM, showSatellite }) => {
+const MapView: React.FC<MapViewProps> = ({ images, showOSM, showSatellite, vessels = [], showAIS = false }) => {
   const defaultCenter: [number, number] = [51.505, -0.09];
   const defaultZoom = 6;
 
@@ -56,6 +60,10 @@ const MapView: React.FC<MapViewProps> = ({ images, showOSM, showSatellite }) => 
             </div>
           </Popup>
         </Rectangle>
+      ))}
+      
+      {showAIS && vessels.map((vessel) => (
+        <ShipMarker key={vessel.mmsi} vessel={vessel} />
       ))}
     </MapContainer>
   );

@@ -7,14 +7,17 @@ describe('LayerControls', () => {
     // Arrange
     const mockToggleOSM = vi.fn();
     const mockToggleSatellite = vi.fn();
+    const mockToggleAIS = vi.fn();
 
     // Act
     render(
       <LayerControls
         showOSM={true}
         showSatellite={false}
+        showAIS={false}
         onToggleOSM={mockToggleOSM}
         onToggleSatellite={mockToggleSatellite}
+        onToggleAIS={mockToggleAIS}
       />
     );
 
@@ -22,20 +25,24 @@ describe('LayerControls', () => {
     expect(screen.getByText('Map Layers')).toBeInTheDocument();
     expect(screen.getByLabelText('OpenStreetMap')).toBeInTheDocument();
     expect(screen.getByLabelText('Satellite Imagery')).toBeInTheDocument();
+    expect(screen.getByLabelText('AIS Ships')).toBeInTheDocument();
   });
 
   it('should reflect OSM checkbox state', () => {
     // Arrange
     const mockToggleOSM = vi.fn();
     const mockToggleSatellite = vi.fn();
+    const mockToggleAIS = vi.fn();
 
     // Act
     render(
       <LayerControls
         showOSM={true}
         showSatellite={false}
+        showAIS={false}
         onToggleOSM={mockToggleOSM}
         onToggleSatellite={mockToggleSatellite}
+        onToggleAIS={mockToggleAIS}
       />
     );
 
@@ -48,12 +55,15 @@ describe('LayerControls', () => {
     // Arrange
     const mockToggleOSM = vi.fn();
     const mockToggleSatellite = vi.fn();
+    const mockToggleAIS = vi.fn();
     render(
       <LayerControls
         showOSM={true}
         showSatellite={false}
+        showAIS={false}
         onToggleOSM={mockToggleOSM}
         onToggleSatellite={mockToggleSatellite}
+        onToggleAIS={mockToggleAIS}
       />
     );
 
@@ -69,12 +79,15 @@ describe('LayerControls', () => {
     // Arrange
     const mockToggleOSM = vi.fn();
     const mockToggleSatellite = vi.fn();
+    const mockToggleAIS = vi.fn();
     render(
       <LayerControls
         showOSM={true}
         showSatellite={false}
+        showAIS={false}
         onToggleOSM={mockToggleOSM}
         onToggleSatellite={mockToggleSatellite}
+        onToggleAIS={mockToggleAIS}
       />
     );
 

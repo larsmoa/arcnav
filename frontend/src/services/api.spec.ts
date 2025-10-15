@@ -3,7 +3,7 @@ import axios from 'axios';
 import { ApiService } from './api';
 import { SatelliteSearchParams } from '../types/satellite';
 
-vi.mock(import('axios'));
+vi.mock('axios');
 
 describe('ApiService', () => {
   let apiService: ApiService;

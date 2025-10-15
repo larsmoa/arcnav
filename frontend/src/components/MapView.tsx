@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapContainer, TileLayer, Rectangle, Popup, Marker } from 'react-leaflet';
+import { MapContainer, TileLayer, Rectangle, Popup, Marker, Polyline } from 'react-leaflet';
 import { LatLngBoundsExpression, LatLngBounds } from 'leaflet';
 import L from 'leaflet';
 import { SatelliteImage } from '../types/satellite';
@@ -35,6 +35,57 @@ const MapView: React.FC<MapViewProps> = ({
   const defaultCenter: [number, number] = [71.9, 22.6];
   const defaultZoom = 7;
   const johanCastbergPosition: [number, number] = [71.9, 22.6];
+  const honningsvagPosition: [number, number] = [70.98, 25.97];
+  
+  // Create pipeline path with Catmull-Rom spline for smooth curves
+  const createPipelinePath = (): [number, number][] => {
+    // Control points for the pipeline route
+    const controlPoints: [number, number][] = [
+      johanCastbergPosition,     // Start: Johan Castberg (71.9, 22.6)
+      // [72.2, 25.0],              // Northeast
+      [71.5, 26.3],              // East
+      honningsvagPosition,       // End: Honningsvåg (70.98, 25.97)
+    ];
+    
+    // Catmull-Rom spline interpolation
+    const points: [number, number][] = [];
+    const tension = 0.5; // 0 = sharp corners, 1 = very smooth
+    const segments = 50; // Points per segment
+    
+    for (let i = 0; i < controlPoints.length - 1; i++) {
+      const p0 = controlPoints[Math.max(0, i - 1)];
+      const p1 = controlPoints[i];
+      const p2 = controlPoints[i + 1];
+      const p3 = controlPoints[Math.min(controlPoints.length - 1, i + 2)];
+      
+      for (let t = 0; t <= segments; t++) {
+        const s = t / segments;
+        const s2 = s * s;
+        const s3 = s2 * s;
+        
+        // Catmull-Rom formula
+        const lat = tension * (
+          2 * p1[0] +
+          (-p0[0] + p2[0]) * s +
+          (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * s2 +
+          (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * s3
+        );
+        
+        const lng = tension * (
+          2 * p1[1] +
+          (-p0[1] + p2[1]) * s +
+          (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * s2 +
+          (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * s3
+        );
+        
+        points.push([lat, lng]);
+      }
+    }
+    
+    return points;
+  };
+  
+  const pipelinePath = createPipelinePath();
 
   const getBounds = (bbox: [number, number, number, number]): LatLngBoundsExpression => {
     return [
@@ -115,6 +166,26 @@ const MapView: React.FC<MapViewProps> = ({
         </Rectangle>
       ))}
       
+      {/* Pipeline from Johan Castberg to Honningsvåg */}
+      <Polyline
+        positions={pipelinePath}
+        pathOptions={{
+          color: '#fbbf24',
+          weight: 0.5,
+          opacity: 0.8,
+          dashArray: '10, 5',
+        }}
+      >
+        <Popup>
+          <div>
+            <h4>Johan Castberg Pipeline</h4>
+            <p><strong>From:</strong> Johan Castberg FPSO</p>
+            <p><strong>To:</strong> Honningsvåg</p>
+            <p><strong>Length:</strong> ~145 km</p>
+          </div>
+        </Popup>
+      </Polyline>
+
       {/* Johan Castberg FPSO marker */}
       <Marker position={johanCastbergPosition} icon={fpsoIcon}>
         <Popup>
@@ -123,6 +194,17 @@ const MapView: React.FC<MapViewProps> = ({
             <p><strong>Type:</strong> Floating Production Storage Offloading</p>
             <p><strong>Location:</strong> Barents Sea</p>
             <p><strong>Coordinates:</strong> 71.9°N, 22.6°E</p>
+          </div>
+        </Popup>
+      </Marker>
+      
+      {/* Honningsvåg endpoint marker */}
+      <Marker position={honningsvagPosition}>
+        <Popup>
+          <div>
+            <h4>Honningsvåg Terminal</h4>
+            <p><strong>Location:</strong> Nordkapp, Norway</p>
+            <p><strong>Coordinates:</strong> 70.98°N, 25.97°E</p>
           </div>
         </Popup>
       </Marker>

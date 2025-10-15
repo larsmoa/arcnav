@@ -789,6 +789,38 @@ h1, h2, h3, h4, h5, h6 {
   margin-bottom: var(--spacing-lg);
 }
 
+.sentinel1-date-control {
+  background-color: rgba(30, 41, 59, 0.5);
+  border-radius: 8px;
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.sentinel1-date-control label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.sentinel1-date-control input[type="date"] {
+  width: 100%;
+  padding: var(--spacing-sm);
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+
+.sentinel1-date-control input[type="date"]:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+}
+
 /* Utilities */
 .text-muted {
   color: var(--text-muted);

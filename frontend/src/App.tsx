@@ -32,7 +32,7 @@ const App: React.FC<AppProps> = () => {
   };
 
   const [sentinel1Enabled] = useState(true); // Always enabled
-  const [sentinel1Date] = useState(getDefaultDate());
+  const [sentinel1Date, setSentinel1Date] = useState(getDefaultDate());
   const [sentinel1Images, setSentinel1Images] = useState<SatelliteImage[]>([{ id: 'dummy', title: '', date: '', cloudCover: 0, mission: '', bbox: [0,0,0,0] }]); // Dummy to trigger display
   const [sentinel1Opacity] = useState(100); // Full opacity
   const [mapBounds, setMapBounds] = useState<LatLngBounds | null>(null);
@@ -197,6 +197,8 @@ const App: React.FC<AppProps> = () => {
           onAISFiltersChange={setAISFilters}
           vesselCount={vesselCount}
           aisVisible={showAIS && aisConfigured}
+          sentinel1Date={sentinel1Date}
+          onSentinel1DateChange={setSentinel1Date}
         />
         {loading && (
           <div className="loading-overlay">Loading satellite imagery...</div>

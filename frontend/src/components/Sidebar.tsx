@@ -28,7 +28,10 @@ interface SidebarProps {
   onAISFiltersChange: (filters: VesselFilter) => void;
   vesselCount: number;
   aisVisible: boolean;
-
+  
+  // Sentinel-1 date control
+  sentinel1Date: string;
+  onSentinel1DateChange: (date: string) => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
@@ -46,6 +49,8 @@ const Sidebar: React.FC<SidebarProps> = ({
   onAISFiltersChange,
   vesselCount,
   aisVisible,
+  sentinel1Date,
+  onSentinel1DateChange,
 }) => {
   const [activeTab, setActiveTab] = useState<'report' | 'search'>('report');
   const [detailsExpanded, setDetailsExpanded] = useState(false);
@@ -125,6 +130,16 @@ const Sidebar: React.FC<SidebarProps> = ({
         ) : (
           <div className="search-layers-tab">
             <SearchPanel onSearch={onSearch} loading={loading} />
+            
+            <div className="sentinel1-date-control">
+              <label htmlFor="s1-date">Sentinel-1 Date:</label>
+              <input
+                id="s1-date"
+                type="date"
+                value={sentinel1Date}
+                onChange={(e): void => onSentinel1DateChange(e.target.value)}
+              />
+            </div>
             
             <div className="layers-section">
               <LayerControls

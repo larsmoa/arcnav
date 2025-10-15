@@ -4,7 +4,9 @@ import { LatLngBoundsExpression, LatLngBounds } from 'leaflet';
 import L from 'leaflet';
 import { SatelliteImage } from '../types/satellite';
 import { Vessel } from '../types/ais';
+import { SARDetection } from '../types/sarDetection';
 import { ShipMarker } from './ShipMarker';
+import { SARDetectionMarker } from './SARDetectionMarker';
 import { MapEventsHandler } from './MapEventsHandler';
 import 'leaflet/dist/leaflet.css';
 
@@ -17,6 +19,7 @@ interface MapViewProps {
   sentinel1Images?: SatelliteImage[];
   sentinel1Opacity?: number;
   sentinel1Date?: string;
+  sarDetections?: SARDetection[];
   onBoundsChange?: (bounds: LatLngBounds) => void;
 }
 
@@ -29,6 +32,7 @@ const MapView: React.FC<MapViewProps> = ({
   sentinel1Images = [],
   sentinel1Opacity = 65,
   sentinel1Date,
+  sarDetections = [],
   onBoundsChange,
 }) => {
   // Johan Castberg FPSO location in Barents Sea
@@ -208,6 +212,11 @@ const MapView: React.FC<MapViewProps> = ({
           </div>
         </Popup>
       </Marker>
+
+      {/* SAR ship detection markers */}
+      {sarDetections.map((detection, idx) => (
+        <SARDetectionMarker key={`sar-${idx}-${detection.latitude}-${detection.longitude}`} detection={detection} />
+      ))}
 
       {showAIS && vessels.map((vessel) => (
         <ShipMarker key={vessel.mmsi} vessel={vessel} />

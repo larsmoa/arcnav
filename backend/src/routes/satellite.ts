@@ -2,11 +2,13 @@ import { Router, Request, Response } from 'express';
 import axios from 'axios';
 import { CopernicusService } from '../services/copernicus';
 import { CopernicusAuthService } from '../services/copernicusAuth';
+import { SARDetectionService } from '../services/sarDetection';
 import { SatelliteSearchParams } from '../types/satellite';
 
 export const satelliteRouter = Router();
 const copernicusService = new CopernicusService();
 const authService = new CopernicusAuthService();
+const sarDetectionService = new SARDetectionService(authService);
 
 satelliteRouter.get('/search', async (req: Request, res: Response): Promise<void> => {
   try {
@@ -361,6 +363,44 @@ function evaluatePixel(sample) {
     res.set('Content-Type', 'image/png');
     // Fully transparent 1x1 PNG on error
     res.send(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
+  }
+});
+
+// SAR ship detection endpoint - returns vector points of detected ships
+satelliteRouter.get('/detections', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { bbox, date } = req.query;
+
+    if (!bbox || !date) {
+      res.status(400).json({ error: 'Missing bbox or date parameter' });
+      return;
+    }
+
+    if (!authService.isConfigured()) {
+      res.json({ detections: [], timestamp: new Date().toISOString(), dateQueried: date as string });
+      return;
+    }
+
+    const bboxArray = (bbox as string).split(',').map(Number);
+    if (bboxArray.length !== 4) {
+      res.status(400).json({ error: 'Invalid bbox format' });
+      return;
+    }
+
+    const detections = await sarDetectionService.detectShips(
+      bboxArray as [number, number, number, number],
+      date as string
+    );
+
+    res.json({
+      detections,
+      timestamp: new Date().toISOString(),
+      dateQueried: date,
+    });
+
+  } catch (error) {
+    console.error('[SAR Detection] Error:', error);
+    res.status(500).json({ error: 'Failed to detect ships' });
   }
 });
 

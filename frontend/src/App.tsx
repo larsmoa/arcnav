@@ -5,6 +5,7 @@ import Sidebar from './components/Sidebar';
 import { SatelliteImage, SatelliteSearchParams } from './types/satellite';
 import { Vessel, VesselFilter } from './types/ais';
 import { DailyReport, Risk } from './types/report';
+import { SARDetection } from './types/sarDetection';
 import { apiService } from './services/api';
 import { useDebounce } from './hooks/useDebounce';
 
@@ -36,6 +37,7 @@ const App: React.FC<AppProps> = () => {
   const [sentinel1Images, setSentinel1Images] = useState<SatelliteImage[]>([{ id: 'dummy', title: '', date: '', cloudCover: 0, mission: '', bbox: [0,0,0,0] }]); // Dummy to trigger display
   const [sentinel1Opacity] = useState(100); // Full opacity
   const [mapBounds, setMapBounds] = useState<LatLngBounds | null>(null);
+  const [sarDetections, setSarDetections] = useState<SARDetection[]>([]);
 
   // Debounce map bounds to avoid excessive API calls
   const debouncedBounds = useDebounce(mapBounds, 500);
@@ -146,6 +148,32 @@ const App: React.FC<AppProps> = () => {
     fetchSentinel1();
   }, [sentinel1Enabled, debouncedBounds, sentinel1Date]);
 
+  // Fetch SAR ship detections when bounds or date change
+  useEffect(() => {
+    if (!debouncedBounds) {
+      return;
+    }
+
+    const fetchDetections = async (): Promise<void> => {
+      try {
+        const sw = debouncedBounds.getSouthWest();
+        const ne = debouncedBounds.getNorthEast();
+        
+        const response = await apiService.getSARDetections(
+          [sw.lng, sw.lat, ne.lng, ne.lat],
+          sentinel1Date
+        );
+        
+        setSarDetections(response.detections);
+      } catch (err) {
+        console.error('Failed to fetch SAR detections:', err);
+        setSarDetections([]);
+      }
+    };
+
+    fetchDetections();
+  }, [debouncedBounds, sentinel1Date]);
+
   const handleBoundsChange = (bounds: LatLngBounds): void => {
     setMapBounds(bounds);
   };
@@ -180,6 +208,7 @@ const App: React.FC<AppProps> = () => {
           sentinel1Images={sentinel1Images}
           sentinel1Opacity={sentinel1Opacity}
           sentinel1Date={sentinel1Date}
+          sarDetections={sarDetections}
           onBoundsChange={handleBoundsChange}
         />
         <Sidebar

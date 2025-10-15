@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { SatelliteSearchParams, SatelliteSearchResponse, Mission } from '../types/satellite';
 import { Vessel, VesselFilter, ShipType } from '../types/ais';
+import { SARDetection } from '../types/sarDetection';
 
 const API_BASE_URL = '/api';
 
@@ -76,6 +77,16 @@ export class ApiService {
 
   async getAISHealth(): Promise<{ status: string; provider: string; message: string }> {
     const response = await api.get('/ais/health');
+    return response.data;
+  }
+
+  async getSARDetections(bbox: [number, number, number, number], date: string): Promise<{ detections: SARDetection[] }> {
+    const params = new URLSearchParams({
+      bbox: bbox.join(','),
+      date,
+    });
+    
+    const response = await api.get(`/satellite/detections?${params.toString()}`);
     return response.data;
   }
 }

@@ -2,6 +2,15 @@
 
 An integrated maritime surveillance platform combining Sentinel-1 SAR imagery, AIS data, and automated threat detection to provide actionable intelligence for offshore asset protection.
 
+**Hackathon Project:** This application was developed for the [Space Hackathon 25](https://www.tekna.no/en/events/space-hackathon-25-50444/StartPage) at [Andøya Space](https://andoyaspace.no/news-articles/hackathon-at-andoya-space/) (October 14-16, 2025). The challenge was to create innovative digital solutions using satellite data to address real-world challenges in the Arctic, with a focus on improving life and industry in remote, climate-impacted areas.
+
+**Team 4:**
+- Miguel Hernandez - [m.hernandezb@alumni.ipade.mx](mailto:m.hernandezb@alumni.ipade.mx)
+- Farouk Shoukry - [farouk.shoukry@aalto.fi](mailto:farouk.shoukry@aalto.fi)
+- Dongjie Shao - [mystery205cn@gmail.com](mailto:mystery205cn@gmail.com)
+- Jayabharath Jayanthi Baskaran - [jayabhaj@uio.no](mailto:jayabhaj@uio.no)
+- Lars Moastuen - [lars@moastuen.com](mailto:lars@moastuen.com)
+
 ## Features
 
 - 🛰️ **SAR Ship Detection**: Automatic dark/ghost ship detection using Sentinel-1 imagery

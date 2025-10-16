@@ -1,15 +1,17 @@
-# Satellite Mapping Application
+# Andøya - Maritime Surveillance Platform
 
-A modern web application for viewing and analyzing satellite imagery from the Copernicus/Sentinel program, built with TypeScript, Node.js, React, and Leaflet.
+An integrated maritime surveillance platform combining Sentinel-1 SAR imagery, AIS data, and automated threat detection to provide actionable intelligence for offshore asset protection.
 
 ## Features
 
-- 🛰️ **Satellite Imagery Integration**: Direct integration with Copernicus Data Space Ecosystem API
-- 🗺️ **Interactive Maps**: Powered by OpenStreetMap and Leaflet
-- 🔍 **Advanced Search**: Filter by date range, cloud coverage, and bounding box
-- 🎯 **Multiple Missions**: Support for Sentinel-1, Sentinel-2, and Sentinel-3
-- 📊 **Real-time Visualization**: View satellite imagery footprints on the map
-- 🎨 **Modern UI**: Clean, responsive interface with intuitive controls
+- 🛰️ **SAR Ship Detection**: Automatic dark/ghost ship detection using Sentinel-1 imagery
+- 🚢 **Vessel Tracking**: Real-time AIS integration with historical and projected paths
+- 🎯 **Threat Detection**: AI-powered anomaly detection for unusual vessel behavior
+- 📊 **Daily Reports**: Automated operational briefs with risk assessment
+- 🗺️ **Interactive Maps**: Dark-themed maritime visualization centered on Johan Castberg FPSO
+- ⚠️ **Smart Alerts**: Priority-ranked notifications for vessels near restricted zones
+- 📈 **Path Prediction**: 3, 6, 12, and 24-hour vessel trajectory projections
+- 🔍 **Investigation-First**: Focus on analyzing threats, not finding them
 
 ## Technology Stack
 
@@ -71,6 +73,24 @@ cd andoya
 yarn install
 ```
 
+3. Configure environment variables:
+
+Create `backend/.env` with your credentials:
+```bash
+# Copernicus Data Space Ecosystem OAuth2 (Required for SAR imagery)
+COPERNICUS_CLIENT_ID=your_client_id_here
+COPERNICUS_CLIENT_SECRET=your_client_secret_here
+
+# Optional: AIS ship tracking (currently disabled)
+AISSTREAM_API_KEY=your_api_key_here
+```
+
+**How to get Copernicus credentials:**
+1. Register at https://dataspace.copernicus.eu/ (free account)
+2. Go to https://sh.dataspace.copernicus.eu/dashboard/
+3. Navigate to "User Settings" → "OAuth clients" → "Create"
+4. Copy the `client_id` and `client_secret`
+
 ### Running the Application
 
 #### Development Mode
@@ -96,28 +116,80 @@ yarn workspace frontend start
 
 Build both packages:
 ```bash
-yarn build
+# Build backend
+cd backend && yarn build
+
+# Build frontend
+cd frontend && yarn build
 ```
 
-Run production backend:
+#### Hosting
+
+**Backend (Node.js API):**
+- Port: 3001 (default)
+- Requires: Node.js 18+
+- Environment: Set `COPERNICUS_CLIENT_ID` and `COPERNICUS_CLIENT_SECRET`
+- Deploy to: Railway, Heroku, AWS ECS, Google Cloud Run, or any Node.js host
+- Start command: `cd backend && yarn dev` (dev) or `node dist/index.js` (production after build)
+
+**Frontend (React SPA):**
+- Port: 3000 (default in development)
+- Build output: `frontend/build/` directory
+- Deploy to: Vercel, Netlify, AWS S3 + CloudFront, or any static host
+- Proxy: Configure `/api` requests to backend URL in production
+- Build command: `cd frontend && yarn build`
+- Serve: Any static file server (nginx, serve, etc.)
+
+**Environment Variables for Production:**
+
+Backend `.env`:
 ```bash
-yarn workspace backend start
+PORT=3001
+COPERNICUS_CLIENT_ID=<your_client_id>
+COPERNICUS_CLIENT_SECRET=<your_client_secret>
+NODE_ENV=production
+```
+
+Frontend (configure in build/deploy settings):
+```bash
+VITE_API_URL=https://your-backend-url.com
+```
+
+**Quick Deploy Options:**
+
+Railway:
+```bash
+# Backend: Connect repo, set env vars, deploy
+# Frontend: Connect repo, build command: cd frontend && yarn build
+```
+
+Vercel (frontend):
+```bash
+vercel --prod
+# Set root directory to "frontend"
+# Build command: yarn build
+# Output directory: build
 ```
 
 ### API Endpoints
 
 #### Backend API (http://localhost:3001)
 
+**Health & Status:**
 - `GET /api/health` - Health check endpoint
-- `GET /api/health/ready` - Readiness check
+
+**Satellite Imagery:**
 - `GET /api/satellite/search` - Search satellite imagery
-  - Query parameters:
-    - `bbox`: Bounding box (west,south,east,north)
-    - `startDate`: Start date (YYYY-MM-DD)
-    - `endDate`: End date (YYYY-MM-DD)
-    - `cloudCover`: Maximum cloud coverage (0-100)
-    - `mission`: Satellite mission (sentinel-1, sentinel-2, sentinel-3)
+  - Query: `bbox`, `date` (or `startDate`/`endDate`), `cloudCover`, `mission`
 - `GET /api/satellite/missions` - List available missions
+- `GET /api/satellite/sentinel1/:z/:x/:y.png` - Sentinel-1 SAR tiles (XYZ format)
+- `GET /api/satellite/detections` - SAR ship detections (vector points)
+- `GET /api/satellite/thumbnail/:productId` - Authenticated thumbnail proxy
+
+**AIS (disabled by default):**
+- `GET /api/ais/vessels` - Get vessels in bounding box
+- `GET /api/ais/ship-types` - List ship types
+- `GET /api/ais/health` - AIS service health check
 
 ## Testing
 
@@ -157,15 +229,52 @@ Please refer to the `.cursorrules` file for comprehensive development guidelines
 - Project structure conventions
 - Common patterns and examples
 
-## API Integration
+## Data Sources & APIs
 
-This application integrates with the **Copernicus Data Space Ecosystem** API to access Sentinel satellite imagery:
+**Copernicus Data Space Ecosystem** (Satellite Imagery):
+- **Sentinel-1 SAR**: All-weather ship detection, maritime surveillance
+- **Sentinel Hub Processing API**: On-demand tile generation with OAuth2
+- **OData Catalogue**: Product metadata and search
+- Learn more: https://dataspace.copernicus.eu/
 
-- **Sentinel-1**: SAR imaging for all-weather conditions
-- **Sentinel-2**: High-resolution optical imaging
-- **Sentinel-3**: Ocean and land monitoring
+**AIS Data** (Ship Tracking - Optional):
+- Currently configured for AISStream (disabled by default)
+- MarineTraffic API integration present but non-functioning
+- Extensible provider interface for switching services
+- Real-time vessel positions and metadata
 
-Learn more at: https://dataspace.copernicus.eu/
+## Architecture
+
+```
+┌─────────────────┐         ┌──────────────────┐         ┌─────────────────────┐
+│  React Frontend │────────▶│  Express Backend │────────▶│  Copernicus API     │
+│  (Port 3000)    │         │  (Port 3001)     │         │  (OAuth2)           │
+│                 │         │                  │         │                     │
+│  - Leaflet Map  │         │  - Auth Service  │         │  - Sentinel-1 SAR   │
+│  - Dark Theme   │         │  - SAR Detection │         │  - Ship Detection   │
+│  - Vessel Track │         │  - Tile Proxy    │         │  - Processing API   │
+│  - Daily Report │         │  - AIS Service   │         │                     │
+└─────────────────┘         └──────────────────┘         └─────────────────────┘
+```
+
+## Key Features Explained
+
+### SAR Ship Detection
+- Uses Sentinel-1 VH polarization with -17dB threshold
+- Automatic land masking using water mask data
+- Small pixel clusters (< 50px) identified as ships
+- Interactive markers with confidence levels
+
+### Vessel Tracking
+- 6 mock tracked vessels with real-time positions
+- Historical path visualization (gray dashed lines)
+- Projected paths: 3h (green), 6h (yellow), 12h (orange), 24h (red)
+- Click vessels to toggle path display
+
+### Pipeline Monitoring
+- Johan Castberg FPSO to shore landing point
+- Smooth Catmull-Rom spline routing
+- Proximity alerts for vessels near pipeline corridor
 
 ## Contributing
 
@@ -177,7 +286,7 @@ Learn more at: https://dataspace.copernicus.eu/
 
 ## License
 
-[Your License Here]
+MIT License - See LICENSE file for details
 
 ## Acknowledgments
 
